@@ -4,6 +4,27 @@ session_start();
 
 require_once "connexion.php";
 
+// Annuler une réservation
+if (isset($_POST["annuler"])) {
+    
+    $id_reservation = intval($_POST["id_reservation"]);
+    
+    $sql = "UPDATE RESERVATION
+            SET statut = 'annulée'
+            WHERE id_reservation = ?
+            AND id_utilisateur = ?
+            AND statut = 'confirmée'";
+    
+    $requete = $bdd->prepare($sql);
+    $requete->execute([
+        $id_reservation,
+        $_SESSION["id_utilisateur"]
+    ]);
+    
+    header("Location: mes_reservations.php");
+    exit;
+}
+
 // Vérifier si l'utilisateur est connecté
 if (!isset($_SESSION["id_utilisateur"])) {
     header("Location: login.php");
@@ -75,6 +96,7 @@ $reservations = $requete->fetchAll(PDO::FETCH_ASSOC);
             <th>Places</th>
             <th>Prix total</th>
             <th>Statut</th>
+            <th>Action</th>
         </tr>
 
         <?php foreach ($reservations as $reservation): ?>
@@ -111,6 +133,20 @@ $reservations = $requete->fetchAll(PDO::FETCH_ASSOC);
                 <td>
                     <?= htmlspecialchars($reservation["statut"]) ?>
                 </td>
+                <td>
+    <?php if ($reservation["statut"] == "confirmée"): ?>
+        <form method="POST">
+            <input type="hidden" name="id_reservation"
+                   value="<?= $reservation["id_reservation"] ?>">
+
+            <button type="submit" name="annuler">
+                Annuler
+            </button>
+        </form>
+    <?php else: ?>
+        -
+    <?php endif; ?>
+</td>
             </tr>
         <?php endforeach; ?>
 
