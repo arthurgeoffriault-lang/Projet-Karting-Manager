@@ -42,6 +42,10 @@ $sessions = $requete->fetchAll(PDO::FETCH_ASSOC);
     <a href="reservation.php">Sessions</a>
     <a href="mes_reservations.php">Mes réservations</a>
     <a href="#">Classement</a>
+    
+    <?php if (isset($_SESSION["role"]) && $_SESSION["role"] == "admin"): ?>
+    <a href="admin.php">Administration</a>
+	<?php endif; ?>
 
     <?php if (isset($_SESSION["id_utilisateur"])): ?>
 
