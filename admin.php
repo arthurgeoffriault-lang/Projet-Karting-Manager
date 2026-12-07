@@ -72,6 +72,32 @@ $sql = "SELECT s.*, c.nom AS nom_circuit
 
 $requete = $bdd->query($sql);
 $sessions = $requete->fetchAll(PDO::FETCH_ASSOC);
+// Récupérer les statistiques
+
+// Nombre de clients
+$sql = "SELECT COUNT(*) FROM UTILISATEUR WHERE role = 'client'";
+$nombre_clients = $bdd->query($sql)->fetchColumn();
+
+// Nombre de sessions
+$sql = "SELECT COUNT(*) FROM SESSION";
+$nombre_sessions = $bdd->query($sql)->fetchColumn();
+
+// Nombre de réservations confirmées
+$sql = "SELECT COUNT(*) FROM RESERVATION WHERE statut = 'confirmée'";
+$nombre_reservations = $bdd->query($sql)->fetchColumn();
+
+// Chiffre d'affaires des réservations confirmées
+$sql = "SELECT SUM(c.nbrs_places * s.prix)
+        FROM concerner c
+        INNER JOIN SESSION s ON c.id_session = s.id_session
+        INNER JOIN RESERVATION r ON c.id_reservation = r.id_reservation
+        WHERE r.statut = 'confirmée'";
+
+$chiffre_affaires = $bdd->query($sql)->fetchColumn();
+
+if ($chiffre_affaires == null) {
+    $chiffre_affaires = 0;
+}
 ?>
 
 <!DOCTYPE html>
@@ -93,6 +119,32 @@ $sessions = $requete->fetchAll(PDO::FETCH_ASSOC);
     <a href="mes_reservations.php">Mes réservations</a>
     <a href="deconnexion.php">Déconnexion</a>
 </nav>
+
+<h2>Statistiques</h2>
+
+<div class="statistiques">
+
+    <div class="statistique">
+        <h3>Clients</h3>
+        <p><?= $nombre_clients ?></p>
+    </div>
+
+    <div class="statistique">
+        <h3>Sessions</h3>
+        <p><?= $nombre_sessions ?></p>
+    </div>
+
+    <div class="statistique">
+        <h3>Réservations</h3>
+        <p><?= $nombre_reservations ?></p>
+    </div>
+
+    <div class="statistique">
+        <h3>Chiffre d'affaires</h3>
+        <p><?= number_format($chiffre_affaires, 2, ",", " ") ?> €</p>
+    </div>
+
+</div>
 
 <h2>Gestion des sessions</h2>
 
